@@ -17,7 +17,7 @@ import sh "../shape"
 // presentation sequence takes a colour face and its joiners, selectors
 // and modifiers stay with what they follow; a combining mark of another
 // face than its base takes its cluster (one piece) to the first face that
-// has it all.
+// has it all. `text`, `piece` and `faces` must not overlap (#no_alias).
 collection_fallback :: proc(c: ^Collection, #no_alias text: []rune, #no_alias piece: []i32, #no_alias faces: []Face_Id) {
 	n := len(text)
 	// The highest codepoint: emoji and mark fallback have nothing to do

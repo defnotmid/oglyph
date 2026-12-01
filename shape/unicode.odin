@@ -32,7 +32,8 @@ gc_is_letter :: #force_inline proc "contextless" (gc: General_Category) -> bool 
 
 // Each character's script for shaping (into `out`): its own, or for
 // characters of any script (Common, Inherited, unassigned) the script of
-// the text around them: the one before, else the first after.
+// the text around them: the one before, else the first after. `out` must
+// not overlap `text` (#no_alias).
 script_runs :: proc(#no_alias text: []rune, #no_alias out: []Script) {
 	last := Script.Common
 	first := len(text)

@@ -37,7 +37,8 @@ line_break_props :: #force_inline proc "contextless" (r: rune) -> Line_Break_Pro
 }
 
 // Where a line may or must end in `text`: out[i] is the break after
-// text[i] (`out` holds at least len(text)); the last is Mandatory.
+// text[i] (`out` holds at least len(text)); the last is Mandatory. `out`
+// must not overlap `text` (#no_alias).
 line_breaks :: proc "contextless" (#no_alias text: []rune, #no_alias out: []Line_Break) {
 	n := len(text)
 	if n == 0 {

@@ -108,7 +108,8 @@ shaper_destroy :: proc(#no_alias s: ^Shaper) {
 // Shapes `text` (all in the plan's script and direction) with face `f`,
 // whose layout made the plan; `features` are the settings the plan was
 // made with, their ranges applied now. Appends the glyphs to `out` in
-// visual (left to right) order.
+// visual (left to right) order. `text`, `features` and `out` are separate
+// memory, none of them the shaper's (#no_alias).
 shape :: proc(s: ^Shaper, #no_alias plan: ^Plan, #no_alias f: ^ft.Face, #no_alias text: []rune, #no_alias features: []Feature, #no_alias out: ^[dynamic]Glyph) {
 	n := len(text)
 	if n == 0 {

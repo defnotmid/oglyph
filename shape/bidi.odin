@@ -10,7 +10,8 @@ char_bidi_class :: #force_inline proc "contextless" (r: rune) -> Bidi_Class {
 }
 
 // Resolves each character's class (char_bidi_class; `classes` is rewritten)
-// into its level.
+// into its level. `levels` must not overlap `classes` (#no_alias): resolve
+// into a separate buffer, not the classes reinterpreted.
 bidi_levels :: proc "contextless" (#no_alias classes: []Bidi_Class, #no_alias levels: []u8) {
 	cls := classes
 	n := len(cls)
