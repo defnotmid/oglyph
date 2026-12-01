@@ -121,11 +121,14 @@ finds them again.
 ## Checked against HarfBuzz
 
 `tools/shape_corpus` compares glyphs, clusters, advances and offsets with
-the system libharfbuzz (14.6, its OpenType shaper). At v0.0.1: 0
-differences over its 1,043 curated cases, 27,118 feature-set cases, 24,400
-random strings and 384 variable-instance cases on the installed fonts it
-picks, and 51,600 random strings over 40 downloaded fonts (Google and SIL
-fonts for Arabic, Indic, Myanmar, Khmer, Korean and more). Before the
+the system libharfbuzz (14.6, its OpenType shaper). At v0.1.5: the same
+glyphs, clusters and pen positions (0 differences) over its 1,043 curated
+cases, 27,118 feature-set cases, 24,400 random strings and 384
+variable-instance cases on the installed fonts it picks, and 48,600
+random strings over the 40 fonts `tools/shape_corpus/fetch_fonts.sh`
+downloads (Google Fonts' faces, SIL's among them, for Arabic, nine Indic
+scripts, Sinhala, Myanmar, Khmer, Thai, Tibetan, Korean, Hebrew, Ethiopic
+and Latin), where advances and offsets match too. Before the
 fixes and speed work that went into v0.0.1, an independent verification
 run of 1.45 million random strings over 38 scripts (158 script / face
 pairs) agreed on every glyph and cluster (the differences it found in its
@@ -145,7 +148,9 @@ the left glyph half, and the right one the other half as both advance
 and offset), so a glyph is drawn at its pen and summing advances gives
 pens for carets and truncation. Glyphs land at the same positions
 (the corpus's pen positions: 0 differences); the raw advances and
-offsets differ in 13 of the curated cases and 49 of the random ones.
+offsets differ in 13 of the curated cases, 325 of the feature-set ones
+and 49 of the random ones, all Bitstream Vera Sans's (the one font there
+that kerns through `kern` without GPOS).
 
 ### Following HarfBuzz, to review
 
@@ -198,6 +203,8 @@ odin test shape -vet -strict-style
 odin test collection -vet -strict-style
 odin run tools/shape_corpus -o:speed -- -quiet       # against the system libharfbuzz
 odin run tools/shape_corpus -o:speed -- -random:200 -quiet
+tools/shape_corpus/fetch_fonts.sh                     # 40 pinned fonts, 18 MB
+odin run tools/shape_corpus -o:speed -- -random:600 -quiet tools/shape_corpus/fonts/*.ttf
 odin run tools/line_break_test -o:speed -- LineBreakTest.txt  # Unicode 17.0.0's (ucd/auxiliary)
 perl tools/shape_unicode/gen.pl HARFBUZZ/src > shape/unicode_data.odin        # HarfBuzz 14.6.0's source
 perl tools/shape_unicode/gen_syllables.pl HARFBUZZ/src > shape/syllable_data.odin
