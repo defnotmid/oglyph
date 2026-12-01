@@ -161,7 +161,7 @@ set_lig_for_mark :: #force_inline proc "contextless" (info: ^Glyph_Info, id, com
 }
 
 // Sets a row's Unicode facts from its character.
-init_unicode :: proc(s: ^Shaper, info: ^Glyph_Info) {
+init_unicode :: proc(#no_alias s: ^Shaper, info: ^Glyph_Info) {
 	r := info.char
 	p := char_props(r)
 	u := u16(p.gc)
@@ -197,14 +197,14 @@ init_unicode :: proc(s: ^Shaper, info: ^Glyph_Info) {
 
 // The rows output so far: the input rows themselves until the output
 // separates.
-out_rows :: #force_inline proc "contextless" (s: ^Shaper) -> []Glyph_Info {
+out_rows :: #force_inline proc "contextless" (#no_alias s: ^Shaper) -> []Glyph_Info {
 	return s.out[:] if s.separate else s.info[:]
 }
 
 // Room for `size` rows in every array (grown geometrically); false when
 // that exceeds the buffer's limit.
 @(private)
-ensure :: proc(s: ^Shaper, size: int) -> bool {
+ensure :: proc(#no_alias s: ^Shaper, size: int) -> bool {
 	if size <= len(s.info) {
 		return true
 	}
@@ -220,7 +220,7 @@ ensure :: proc(s: ^Shaper, size: int) -> bool {
 }
 
 @(private)
-clear_output :: proc(s: ^Shaper) {
+clear_output :: proc(#no_alias s: ^Shaper) {
 	s.have_output = true
 	s.separate = false
 	s.idx = 0
@@ -230,7 +230,7 @@ clear_output :: proc(s: ^Shaper) {
 // Ends a pass of output: the rest of the input is kept and the output
 // becomes the input.
 @(private)
-swap_buffers :: proc(s: ^Shaper) {
+swap_buffers :: proc(#no_alias s: ^Shaper) {
 	if !s.ok {
 		s.have_output = false
 		s.out_len = 0
@@ -251,7 +251,7 @@ swap_buffers :: proc(s: ^Shaper) {
 // Room to output `num_out` rows for `num_in` read: the output separates
 // from the input when it would overtake it.
 @(private)
-make_room_for :: proc(s: ^Shaper, num_in, num_out: int) -> bool {
+make_room_for :: proc(#no_alias s: ^Shaper, num_in, num_out: int) -> bool {
 	if !ensure(s, s.out_len + num_out) {
 		return false
 	}
@@ -263,7 +263,7 @@ make_room_for :: proc(s: ^Shaper, num_in, num_out: int) -> bool {
 }
 
 // Copies the current row to the output.
-next_glyph :: proc(s: ^Shaper) {
+next_glyph :: proc(#no_alias s: ^Shaper) {
 	if s.have_output {
 		if s.separate || s.out_len != s.idx {
 			s.shifted = true
@@ -277,7 +277,7 @@ next_glyph :: proc(s: ^Shaper) {
 	s.idx += 1
 }
 
-next_glyphs :: proc(s: ^Shaper, n: int) {
+next_glyphs :: proc(#no_alias s: ^Shaper, n: int) {
 	if s.have_output {
 		if s.separate || s.out_len != s.idx {
 			s.shifted = true
@@ -292,13 +292,13 @@ next_glyphs :: proc(s: ^Shaper, n: int) {
 }
 
 // Drops the current row.
-skip_glyph :: #force_inline proc "contextless" (s: ^Shaper) {
+skip_glyph :: #force_inline proc "contextless" (#no_alias s: ^Shaper) {
 	s.shifted ||= s.have_output
 	s.idx += 1
 }
 
 // Outputs the current row with a new glyph and moves on.
-replace_glyph :: proc(s: ^Shaper, g: u16) {
+replace_glyph :: proc(#no_alias s: ^Shaper, g: u16) {
 	if s.separate || s.out_len != s.idx {
 		s.shifted = true
 		if !make_room_for(s, 1, 1) {
@@ -313,7 +313,7 @@ replace_glyph :: proc(s: ^Shaper, g: u16) {
 
 // Outputs a copy of the current row (the last output row at the end) with
 // a new glyph, staying on the current row.
-output_glyph :: proc(s: ^Shaper, g: u16) {
+output_glyph :: proc(#no_alias s: ^Shaper, g: u16) {
 	s.shifted = true
 	if !make_room_for(s, 0, 1) {
 		return
@@ -329,7 +329,7 @@ output_glyph :: proc(s: ^Shaper, g: u16) {
 
 // Outputs a row for character `r` (mapped to `g`) built from the current
 // row, staying on it.
-output_char :: proc(s: ^Shaper, r: rune, g: u16) {
+output_char :: proc(#no_alias s: ^Shaper, r: rune, g: u16) {
 	if !make_room_for(s, 0, 1) {
 		return
 	}
@@ -343,7 +343,7 @@ output_char :: proc(s: ^Shaper, r: rune, g: u16) {
 
 // Moves the output position to `i` (output rows counted, then input):
 // forward copies rows out, backward puts output rows back in front.
-move_to :: proc(s: ^Shaper, i: int) -> bool {
+move_to :: proc(#no_alias s: ^Shaper, i: int) -> bool {
 	if !s.have_output {
 		s.idx = i
 		return true
@@ -381,7 +381,7 @@ move_to :: proc(s: ^Shaper, i: int) -> bool {
 
 // The rows' cluster becomes the smallest among rows start ..< end, and so
 // do clusters they share with neighbours (output rows included).
-merge_clusters :: proc(s: ^Shaper, start, end: int) {
+merge_clusters :: proc(#no_alias s: ^Shaper, start, end: int) {
 	if end - start < 2 {
 		return
 	}
@@ -413,7 +413,7 @@ merge_clusters :: proc(s: ^Shaper, start, end: int) {
 }
 
 // merge_clusters over output rows.
-merge_out_clusters :: proc(s: ^Shaper, start, end: int) {
+merge_out_clusters :: proc(#no_alias s: ^Shaper, start, end: int) {
 	if end - start < 2 {
 		return
 	}
@@ -441,7 +441,7 @@ merge_out_clusters :: proc(s: ^Shaper, start, end: int) {
 
 // Deletes the current row, merging its cluster into a neighbour's when
 // no other row holds it.
-delete_glyph :: proc(s: ^Shaper) {
+delete_glyph :: proc(#no_alias s: ^Shaper) {
 	cluster := s.info[s.idx].cluster
 	if s.idx + 1 < s.len && cluster == s.info[s.idx + 1].cluster {
 		skip_glyph(s)
@@ -465,7 +465,7 @@ delete_glyph :: proc(s: ^Shaper) {
 }
 
 // Reverses rows (and positions) start ..< end.
-reverse_range :: proc(s: ^Shaper, start, end: int) {
+reverse_range :: proc(#no_alias s: ^Shaper, start, end: int) {
 	for i, j := start, end - 1; i < j; i, j = i + 1, j - 1 {
 		s.info[i], s.info[j] = s.info[j], s.info[i]
 		s.pos[i], s.pos[j] = s.pos[j], s.pos[i]
@@ -474,7 +474,7 @@ reverse_range :: proc(s: ^Shaper, start, end: int) {
 
 // A new ligature id (1 ..= 7, cycling).
 @(private)
-allocate_lig_id :: proc(s: ^Shaper) -> u8 {
+allocate_lig_id :: proc(#no_alias s: ^Shaper) -> u8 {
 	s.serial += 1
 	id := u8(s.serial & 7)
 	if id == 0 {
@@ -487,7 +487,7 @@ allocate_lig_id :: proc(s: ^Shaper) -> u8 {
 // Each grapheme (a character and the continuations after it) as start,
 // end pairs: calls `f` for each.
 @(private)
-next_grapheme :: proc(s: ^Shaper, start: int) -> int {
+next_grapheme :: proc(#no_alias s: ^Shaper, start: int) -> int {
 	end := start + 1
 	for end < s.len && is_continuation(s.info[end]) {
 		end += 1

@@ -61,7 +61,7 @@ instance_count :: proc(f: ^Face) -> int {
 
 // Named instance `i`: its subfamily name id, and its user coordinate per
 // axis in `values` (as many as fit).
-instance :: proc(f: ^Face, i: int, values: []f32) -> (subfamily_name_id: u16, ok: bool) {
+instance :: proc(#no_alias f: ^Face, i: int, #no_alias values: []f32) -> (subfamily_name_id: u16, ok: bool) {
 	d, fvar := f.data, f.tables[.fvar].at
 	if fvar == 0 || i < 0 || i >= instance_count(f) {
 		return
@@ -128,7 +128,7 @@ fixed_16_16 :: proc(v: f32) -> f32 {
 // of from and to coordinates, 2.14, in order); version 2 then adds each
 // axis's delta from its ItemVariationStore at the mapped coordinates.
 @(private)
-avar_map :: proc(f: ^Face, coords: []f32) {
+avar_map :: proc(#no_alias f: ^Face, #no_alias coords: []f32) {
 	d, avar := f.data, f.tables[.avar].at
 	version := read_u16(d, avar)
 	if avar == 0 || (version != 1 && version != 2) {
@@ -271,7 +271,7 @@ item_variation_delta :: proc(d: []u8, store: int, outer, inner: int, instance: $
 // The scalar (region_scalar) of each region of the ItemVariationStore at
 // `store` at the coordinates, into `out`, for reading many of its items
 // at one instance: none when it has none to give.
-region_scalars :: proc(d: []u8, store: int, coords: []i16, out: ^[dynamic]f32) {
+region_scalars :: proc(#no_alias d: []u8, store: int, #no_alias coords: []i16, #no_alias out: ^[dynamic]f32) {
 	clear(out)
 	if store == 0 || read_u16(d, store) != 1 {
 		return

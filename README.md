@@ -57,7 +57,8 @@ only (no C library), every read of the font bounds-checked. MIT licensed
 ## Use
 
 Clone oglyph next to your project and build with `-collection:deps=..`
-(the parent of both):
+(the parent of both), with Odin dev-2026-12 or later (`#no_alias` on
+slices):
 
 ```odin
 import ft "deps:oglyph/font"

@@ -174,7 +174,7 @@ indic_decompose :: proc(r: rune) -> (a, b: rune, ok: bool) {
 }
 
 @(private)
-indic_setup_masks :: proc(s: ^Shaper) {
+indic_setup_masks :: proc(#no_alias s: ^Shaper) {
 	for &info in s.info[:s.len] {
 		p := char_props(info.char)
 		info.category = p.indic
@@ -183,7 +183,7 @@ indic_setup_masks :: proc(s: ^Shaper) {
 }
 
 @(private)
-indic_setup_syllables :: proc(s: ^Shaper) {
+indic_setup_syllables :: proc(#no_alias s: ^Shaper) {
 	syllables_by_category(s, &INDIC_MACHINE)
 }
 
@@ -242,7 +242,7 @@ consonant_position_from_face :: proc(plan: ^Plan, consonant, virama: u16) -> u8 
 }
 
 @(private)
-indic_initial_reorder :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face) {
+indic_initial_reorder :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias f: ^ft.Face) {
 	config := indic_config(plan.script)
 	s.virama = 0
 	if config.virama != 0 {
@@ -268,7 +268,7 @@ indic_initial_reorder :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face) {
 }
 
 @(private)
-indic_initial_reorder_syllable :: proc(s: ^Shaper, plan: ^Plan, config: ^Indic_Config, start, end: int) {
+indic_initial_reorder_syllable :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias config: ^Indic_Config, start, end: int) {
 	info := s.info[:]
 	masks := plan.shaper_masks[:]
 
@@ -528,7 +528,7 @@ stable_sort_by_position :: proc(rows: []Glyph_Info) {
 }
 
 @(private)
-indic_final_reorder :: proc(s: ^Shaper, plan: ^Plan) {
+indic_final_reorder :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan) {
 	if s.len == 0 {
 		return
 	}
@@ -541,7 +541,7 @@ indic_final_reorder :: proc(s: ^Shaper, plan: ^Plan) {
 }
 
 @(private)
-indic_final_reorder_syllable :: proc(s: ^Shaper, plan: ^Plan, config: ^Indic_Config, start, end: int) {
+indic_final_reorder_syllable :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias config: ^Indic_Config, start, end: int) {
 	info := s.info[:]
 	masks := plan.shaper_masks[:]
 

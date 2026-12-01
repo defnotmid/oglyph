@@ -29,7 +29,7 @@ myanmar_collect_features :: proc(p: ^Planner) {
 }
 
 @(private)
-myanmar_setup_syllables :: proc(s: ^Shaper) {
+myanmar_setup_syllables :: proc(#no_alias s: ^Shaper) {
 	syllables_by_category(s, &MYANMAR_MACHINE)
 }
 
@@ -46,7 +46,7 @@ is_consonant_myanmar :: #force_inline proc "contextless" (info: Glyph_Info) -> b
 }
 
 @(private)
-myanmar_reorder :: proc(s: ^Shaper, f: ^ft.Face) {
+myanmar_reorder :: proc(#no_alias s: ^Shaper, #no_alias f: ^ft.Face) {
 	insert_dotted_circles(s, f, MYANMAR_BROKEN_CLUSTER, INDIC_DOTTEDCIRCLE, -1, -1)
 	for start := 0; start < s.len; {
 		end := next_syllable(s, start)
@@ -59,7 +59,7 @@ myanmar_reorder :: proc(s: ^Shaper, f: ^ft.Face) {
 }
 
 @(private)
-myanmar_reorder_syllable :: proc(s: ^Shaper, start, end: int) {
+myanmar_reorder_syllable :: proc(#no_alias s: ^Shaper, start, end: int) {
 	info := s.info[:]
 	base := end
 	has_reph := false
@@ -142,7 +142,7 @@ myanmar_reorder_syllable :: proc(s: ^Shaper, start, end: int) {
 // Sorts rows start ..< end by position (Glyph_Info.aux), stably, merging
 // the clusters of what moves (HarfBuzz's buffer sort).
 @(private)
-sort_by_position :: proc(s: ^Shaper, start, end: int) {
+sort_by_position :: proc(#no_alias s: ^Shaper, start, end: int) {
 	info := s.info[:]
 	for i in start + 1 ..< end {
 		j := i

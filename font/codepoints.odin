@@ -5,7 +5,7 @@ package font
 // returns how many there are, so a call with nil sizes `out`. The cmap's
 // ranges are walked in order past the last one covered and clamped to
 // Unicode, so a malformed table costs at most one pass over U+0..U+10FFFF.
-codepoints :: proc(f: ^Face, out: []rune) -> (n: int) {
+codepoints :: proc(#no_alias f: ^Face, #no_alias out: []rune) -> (n: int) {
 	c := &f.cmap
 	next := 0
 	span :: proc(f: ^Face, out: []rune, n, next: ^int, first, last: int) {

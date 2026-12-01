@@ -18,7 +18,7 @@ import sh "../shape"
 // and modifiers stay with what they follow; a combining mark of another
 // face than its base takes its cluster (one piece) to the first face that
 // has it all.
-collection_fallback :: proc(c: ^Collection, text: []rune, piece: []i32, faces: []Face_Id) {
+collection_fallback :: proc(c: ^Collection, #no_alias text: []rune, #no_alias piece: []i32, #no_alias faces: []Face_Id) {
 	n := len(text)
 	// The highest codepoint: emoji and mark fallback have nothing to do
 	// below the first they look at.
@@ -142,7 +142,7 @@ glyph_drawable :: #force_inline proc(c: ^Collection, f: ^Face, g: ft.Glyph) -> f
 // colour face) takes a colour face, and joiners, variation selectors,
 // skin-tone modifiers, keycaps and tags stay in the face of the rune before.
 @(private = "file")
-emoji_fallback :: proc(c: ^Collection, runes: []rune, face: []Face_Id) {
+emoji_fallback :: proc(c: ^Collection, #no_alias runes: []rune, #no_alias face: []Face_Id) {
 	continues :: proc(r: rune) -> bool {
 		return r == 0x200D || r == 0xFE0E || r == 0xFE0F || r == 0x20E3 || (r >= 0x1F3FB && r <= 0x1F3FF) || (r >= 0xE0020 && r <= 0xE007F)
 	}
@@ -167,7 +167,7 @@ emoji_fallback :: proc(c: ^Collection, runes: []rune, face: []Face_Id) {
 // all: marks attach to their base only when shaped with it. Runes that kept
 // their neighbour's face cost one comparison.
 @(private)
-mark_fallback :: proc(c: ^Collection, char: []rune, piece: []i32, face: []Face_Id) {
+mark_fallback :: proc(c: ^Collection, #no_alias char: []rune, #no_alias piece: []i32, #no_alias face: []Face_Id) {
 	is_mark :: proc(r: rune) -> bool {
 		return unicode.is_nonspacing_mark(r) || unicode.is_enclosing_mark(r) || unicode.is_spacing_mark(r)
 	}

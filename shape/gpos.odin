@@ -330,7 +330,7 @@ apply_mark_base :: proc(c: ^Apply_Context, at, mark_index: int, ligature: bool) 
 // Whether glyph `i` takes marks: not a later glyph of a multiple
 // substitution's sequence.
 @(private)
-accepts_marks :: proc(s: ^Shaper, i: int) -> bool {
+accepts_marks :: proc(#no_alias s: ^Shaper, i: int) -> bool {
 	info := s.info[i]
 	if !is_multiplied(info) || lig_comp(info) == 0 || i == 0 {
 		return true
@@ -430,7 +430,7 @@ cross_offset :: proc(pos: []Glyph_Pos, i: int) -> i32 {
 // cursive glyph its parent's y offset, a mark its base's x offset less
 // the advances between (its y was set when it attached).
 @(private)
-position_finish :: proc(s: ^Shaper) {
+position_finish :: proc(#no_alias s: ^Shaper) {
 	if .Has_GPOS_Attachment not_in s.flags {
 		return
 	}

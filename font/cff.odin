@@ -210,7 +210,7 @@ affine_mul :: proc(a, b: matrix[2, 3]f32) -> matrix[2, 3]f32 {
 }
 
 @(private)
-dict_ints :: proc(dict: []u8, key: int, out: []int) {
+dict_ints :: proc(#no_alias dict: []u8, key: int, #no_alias out: []int) {
 	b := Buf{dict_get(dict, key), 0}
 	for &v in out {
 		if b.pos >= len(b.d) {
@@ -451,7 +451,7 @@ charset_next :: proc(it: ^Charset) -> (g, id: int, ok: bool) {
 // CFF's charset (glyph 0 is CID 0), for PDF's CIDFontType0 fonts to map
 // CIDs to glyphs once. False (and `out` all 0) for any other face: in PDF
 // a CID addresses its glyphs directly.
-glyph_cids :: proc(f: ^Face, out: []u16) -> bool {
+glyph_cids :: proc(#no_alias f: ^Face, #no_alias out: []u16) -> bool {
 	slice.zero(out)
 	c := &f.cff
 	if c.fontdicts == nil || c.cff2 || c.charset < 3 {
@@ -498,7 +498,7 @@ standard_glyph :: proc(c: ^Cff, code: f64) -> Glyph {
 // /BaseEncoding under /Differences in a symbolic font. 0 for a code it
 // doesn't encode, and a glyph of CFF's Expert charsets isn't found. False
 // (and `out` all 0) for a face that has none: TrueType, CFF2 or CID-keyed.
-builtin_encoding :: proc(f: ^Face, out: []Glyph) -> bool {
+builtin_encoding :: proc(#no_alias f: ^Face, #no_alias out: []Glyph) -> bool {
 	slice.zero(out)
 	if f.t1.program != nil {
 		copy(out, f.t1.encoding)
@@ -642,7 +642,7 @@ Pen :: struct {
 }
 
 @(private)
-pen_emit :: proc(pen: ^Pen, v: Verb, pts: ..[2]f64) {
+pen_emit :: proc(#no_alias pen: ^Pen, v: Verb, pts: ..[2]f64) {
 	pen.count += 1
 	for q in pts {
 		p := [2]f32{f32(q.x), f32(q.y)}
@@ -661,7 +661,7 @@ pen_emit :: proc(pen: ^Pen, v: Verb, pts: ..[2]f64) {
 }
 
 @(private)
-pen_open :: proc(pen: ^Pen) {
+pen_open :: proc(#no_alias pen: ^Pen) {
 	if !pen.open {
 		pen.first = pen.p
 		pen_emit(pen, .Move, pen.p)
@@ -670,7 +670,7 @@ pen_open :: proc(pen: ^Pen) {
 }
 
 @(private)
-pen_close :: proc(pen: ^Pen) {
+pen_close :: proc(#no_alias pen: ^Pen) {
 	if pen.open && pen.first != pen.p {
 		pen_emit(pen, .Line, pen.first)
 	}
@@ -678,21 +678,21 @@ pen_close :: proc(pen: ^Pen) {
 }
 
 @(private)
-pen_move :: proc(pen: ^Pen, dx, dy: f64) {
+pen_move :: proc(#no_alias pen: ^Pen, dx, dy: f64) {
 	pen_close(pen)
 	pen.p += {dx, dy}
 	pen_open(pen)
 }
 
 @(private)
-pen_line :: proc(pen: ^Pen, dx, dy: f64) {
+pen_line :: proc(#no_alias pen: ^Pen, dx, dy: f64) {
 	pen_open(pen)
 	pen.p += {dx, dy}
 	pen_emit(pen, .Line, pen.p)
 }
 
 @(private)
-pen_curve :: proc(pen: ^Pen, dx1, dy1, dx2, dy2, dx3, dy3: f64) {
+pen_curve :: proc(#no_alias pen: ^Pen, dx1, dy1, dx2, dy2, dx3, dy3: f64) {
 	pen_open(pen)
 	c1 := pen.p + {dx1, dy1}
 	c2 := c1 + {dx2, dy2}
@@ -703,7 +703,7 @@ pen_curve :: proc(pen: ^Pen, dx1, dy1, dx2, dy2, dx3, dy3: f64) {
 // Runs glyph `g`'s charstring into `out` (nil: the box only); false when
 // it can't be run (and nothing is added).
 @(private)
-cff_outline :: proc(f: ^Face, g: Glyph, out: ^Outline) -> (box: [4]int, ok: bool) {
+cff_outline :: proc(#no_alias f: ^Face, g: Glyph, out: ^Outline) -> (box: [4]int, ok: bool) {
 	pen := Pen{out = out}
 	verbs, points: int
 	if out != nil {
@@ -826,7 +826,7 @@ CFF_MAX_STACK :: 513
 // same). `seac`: whether it may build an accented glyph (not in a seac's
 // own components).
 @(private)
-charstring :: proc(f: ^Face, g: Glyph, pen: ^Pen, seac := true) -> bool {
+charstring :: proc(#no_alias f: ^Face, g: Glyph, #no_alias pen: ^Pen, seac := true) -> bool {
 	c := &f.cff
 	t1 := &f.t1
 	type1 := t1.program != nil
@@ -1219,7 +1219,7 @@ charstring :: proc(f: ^Face, g: Glyph, pen: ^Pen, seac := true) -> bool {
 // The scalars at the face's instance of the regions variation store data
 // `vsindex` blends over (into `out`); how many, -1 when it can't be read.
 @(private)
-blend_scalars :: proc(f: ^Face, vsindex: int, out: []f32) -> int {
+blend_scalars :: proc(#no_alias f: ^Face, vsindex: int, #no_alias out: []f32) -> int {
 	c := &f.cff
 	d, store := c.table, c.vstore
 	if store == 0 || read_u16(d, store) != 1 || vsindex < 0 || vsindex >= int(read_u16(d, store + 6)) {
@@ -1244,7 +1244,7 @@ blend_scalars :: proc(f: ^Face, vsindex: int, out: []f32) -> int {
 // The two-byte operators: the flexes, each drawn as two curves (their
 // depth is ignored).
 @(private)
-flex :: proc(pen: ^Pen, op: int, s: []f64) -> bool {
+flex :: proc(#no_alias pen: ^Pen, op: int, #no_alias s: []f64) -> bool {
 	switch op {
 	case 0x22:
 		// hflex

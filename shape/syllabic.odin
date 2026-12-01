@@ -68,7 +68,7 @@ Vowel_Constraint :: struct {
 // syllable (serial << 4 | type, serials 1 ..= 15 cycling) to `out`; true
 // when a broken cluster was found.
 @(private)
-run_machine :: proc(m: ^Machine, cats: []u8, out: []u8) -> (broken: bool) {
+run_machine :: proc(#no_alias m: ^Machine, #no_alias cats: []u8, #no_alias out: []u8) -> (broken: bool) {
 	p, pe := 0, len(cats)
 	ts, te, act := 0, 0, 0
 	cs := m.start
@@ -137,7 +137,7 @@ run_machine :: proc(m: ^Machine, cats: []u8, out: []u8) -> (broken: bool) {
 
 // The end of the syllable starting at `start`.
 @(private)
-next_syllable :: #force_inline proc "contextless" (s: ^Shaper, start: int) -> int {
+next_syllable :: #force_inline proc "contextless" (#no_alias s: ^Shaper, start: int) -> int {
 	end := start + 1
 	for end < s.len && s.info[end].syllable == s.info[start].syllable {
 		end += 1
@@ -150,7 +150,7 @@ next_syllable :: #force_inline proc "contextless" (s: ^Shaper, start: int) -> in
 // dotted circle's glyph, `category` and `position` (-1 to leave 0). False
 // when nothing was inserted.
 @(private)
-insert_dotted_circles :: proc(s: ^Shaper, f: ^ft.Face, broken: int, category: u8, repha: int, position: int) -> bool {
+insert_dotted_circles :: proc(#no_alias s: ^Shaper, #no_alias f: ^ft.Face, broken: int, category: u8, repha: int, position: int) -> bool {
 	if .Has_Broken_Syllable not_in s.flags {
 		return false
 	}
@@ -191,7 +191,7 @@ insert_dotted_circles :: proc(s: ^Shaper, f: ^ft.Face, broken: int, category: u8
 }
 
 @(private)
-clear_substitution_flags :: proc(s: ^Shaper) {
+clear_substitution_flags :: proc(#no_alias s: ^Shaper) {
 	for &info in s.info[:s.len] {
 		info.props &~= GLYPH_SUBSTITUTED
 	}
@@ -369,7 +369,7 @@ feature_stage :: proc(plan: ^Plan, name: string) -> int {
 // (the script's sequences in VOWEL_CONSTRAINTS): before the sequence's
 // last character.
 @(private)
-vowel_constraints :: proc(s: ^Shaper, script: Script) {
+vowel_constraints :: proc(#no_alias s: ^Shaper, script: Script) {
 	first, end := -1, -1
 	for c, i in VOWEL_CONSTRAINTS {
 		if c.script == script {

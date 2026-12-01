@@ -20,6 +20,7 @@
 //   odin run tools/mascot -- assets   (assets/logo.svg, logo.png 256 px, logo_32x32.png)
 package mascot
 
+import "core:c"
 import "core:fmt"
 import "core:math"
 import "core:os"
@@ -387,6 +388,6 @@ png :: proc(path: string, layers: []Layer, scale: int) -> bool {
 			}
 		}
 	}
-	return stbi.write_png(strings.clone_to_cstring(path, context.temp_allocator), i32(size), i32(size), 4, raw_data(pixels), i32(size * 4)) != 0
+	return stbi.write_png(strings.clone_to_cstring(path, context.temp_allocator), i32(size), i32(size), 4, raw_data(pixels), c.ptrdiff_t(size * 4)) != 0
 }
 

@@ -70,7 +70,7 @@ outline_destroy :: proc(o: ^Outline) {
 
 // Reads glyph `g`'s contours into `o`; false (and `o` empty) when it has
 // none or they can't be read.
-glyph_outline :: proc(f: ^Face, g: Glyph, o: ^Outline) -> bool {
+glyph_outline :: proc(#no_alias f: ^Face, g: Glyph, o: ^Outline) -> bool {
 	clear(&o.verbs)
 	clear(&o.points)
 	ok: bool
@@ -172,7 +172,7 @@ glyf_range :: proc(f: ^Face, g: Glyph) -> (at, end: int) {
 // outline is placed by (x 0): where hmtx's side bearing puts it, varied,
 // or a component's with USE_MY_METRICS.
 @(private)
-glyf_outline :: proc(f: ^Face, g: Glyph, o: ^Outline, depth, first: int) -> (ok: bool, left: f32) {
+glyf_outline :: proc(#no_alias f: ^Face, g: Glyph, #no_alias o: ^Outline, depth, first: int) -> (ok: bool, left: f32) {
 	at, end := glyf_range(f, g)
 	if at < 0 {
 		return true, 0
@@ -300,7 +300,7 @@ f2dot14 :: #force_inline proc "contextless" (d: []u8, at: int) -> f32 {
 
 // A simple glyph's points into `o.glyf` and `o.ends`.
 @(private)
-glyf_points :: proc(f: ^Face, at, end, contours: int, o: ^Outline) -> bool {
+glyf_points :: proc(#no_alias f: ^Face, at, end, contours: int, #no_alias o: ^Outline) -> bool {
 	d := f.data
 	clear(&o.glyf)
 	clear(&o.ends)
@@ -348,7 +348,7 @@ glyf_points :: proc(f: ^Face, at, end, contours: int, o: ^Outline) -> bool {
 // One coordinate stream: a byte (signed by `same`), nothing (the last
 // value again, `same` set) or a 16-bit delta, per point.
 @(private)
-read_coords :: proc(flags: []Glyf_Flags, out: []f32, stream: []u8, byte, same: Glyf_Flag) {
+read_coords :: proc(#no_alias flags: []Glyf_Flags, #no_alias out: []f32, #no_alias stream: []u8, byte, same: Glyf_Flag) {
 	v: i32
 	i := 0
 	#no_bounds_check for fl, k in flags {
@@ -368,7 +368,7 @@ read_coords :: proc(flags: []Glyf_Flags, out: []f32, stream: []u8, byte, same: G
 // imply an on-curve point midway; a contour starting off the curve starts
 // at the next point (midway, when that one is off too).
 @(private)
-glyf_contours :: proc(o: ^Outline) -> bool {
+glyf_contours :: proc(#no_alias o: ^Outline) -> bool {
 	n := len(o.glyf)
 	flags, xs, ys := o.glyf.flags[:n], o.glyf.x[:n], o.glyf.y[:n]
 	// Each point adds a verb at most (a move takes its contour's first),

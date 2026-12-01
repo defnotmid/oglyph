@@ -77,7 +77,7 @@ Glyph :: struct {
 	mark:    bool,
 }
 
-shaper_init :: proc(s: ^Shaper, allocator := context.allocator) {
+shaper_init :: proc(#no_alias s: ^Shaper, allocator := context.allocator) {
 	s^ = {}
 	s.info = make([dynamic]Glyph_Info, allocator)
 	s.out = make([dynamic]Glyph_Info, allocator)
@@ -91,7 +91,7 @@ shaper_init :: proc(s: ^Shaper, allocator := context.allocator) {
 	s.gdef_scalars = make([dynamic]f32, allocator)
 }
 
-shaper_destroy :: proc(s: ^Shaper) {
+shaper_destroy :: proc(#no_alias s: ^Shaper) {
 	delete(s.info)
 	delete(s.out)
 	delete(s.pos)
@@ -109,7 +109,7 @@ shaper_destroy :: proc(s: ^Shaper) {
 // whose layout made the plan; `features` are the settings the plan was
 // made with, their ranges applied now. Appends the glyphs to `out` in
 // visual (left to right) order.
-shape :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face, text: []rune, features: []Feature, out: ^[dynamic]Glyph) {
+shape :: proc(s: ^Shaper, #no_alias plan: ^Plan, #no_alias f: ^ft.Face, #no_alias text: []rune, #no_alias features: []Feature, #no_alias out: ^[dynamic]Glyph) {
 	n := len(text)
 	if n == 0 {
 		return
@@ -212,7 +212,7 @@ apply_table :: proc(c: ^Apply_Context, kind: Table_Kind) {
 // The positions of each of the table's `n` plan lookups (Shaper.cand)
 // from each glyph's row of Lookup_Starts: sized, cleared, then filled.
 @(private)
-find_candidates :: proc(s: ^Shaper, n: int) {
+find_candidates :: proc(#no_alias s: ^Shaper, n: int) {
 	st := s.starts
 	w := (s.len + 63) / 64
 	s.cand_words = w
@@ -244,7 +244,7 @@ find_candidates :: proc(s: ^Shaper, n: int) {
 
 // The first active plan lookup from `from` (`end` for none).
 @(private)
-next_active :: proc "contextless" (s: ^Shaper, from, end: int) -> int {
+next_active :: proc "contextless" (#no_alias s: ^Shaper, from, end: int) -> int {
 	for i := from / 64; i < len(s.active) && 64 * i < end; i += 1 {
 		bits := s.active[i]
 		if i == from / 64 {
@@ -269,7 +269,7 @@ slice_zero :: #force_inline proc "contextless" (v: []u64) {
 // pictograph after it, tags and halfwidth kana sound marks: none of them
 // ASCII.
 @(private)
-set_continuations :: proc(s: ^Shaper) {
+set_continuations :: proc(#no_alias s: ^Shaper) {
 	if .Has_Non_ASCII not_in s.flags {
 		return
 	}
@@ -297,7 +297,7 @@ set_continuations :: proc(s: ^Shaper) {
 
 // Each grapheme becomes one cluster (its first character's).
 @(private)
-form_clusters :: proc(s: ^Shaper) {
+form_clusters :: proc(#no_alias s: ^Shaper) {
 	if .Has_Non_ASCII not_in s.flags {
 		return
 	}
@@ -313,7 +313,7 @@ form_clusters :: proc(s: ^Shaper) {
 // direction, to review): digits alone in a right-to-left script stay left
 // to right.
 @(private)
-native_direction :: proc(s: ^Shaper, plan: ^Plan) {
+native_direction :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan) {
 	#partial switch plan.script {
 	case .Old_Hungarian, .Old_Italic, .Runic, .Tifinagh:
 		// Written either way.
@@ -351,7 +351,7 @@ native_direction :: proc(s: ^Shaper, plan: ^Plan) {
 // Right-to-left characters with a mirrored form use it when the font has
 // it; the others get the rtlm feature.
 @(private)
-mirror_chars :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face) {
+mirror_chars :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias f: ^ft.Face) {
 	for &info in s.info[:s.len] {
 		if m := char_mirror(info.char); m != 0 {
 			if _, ok := nominal_glyph(s, m); ok {
@@ -366,7 +366,7 @@ mirror_chars :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face) {
 // Feature masks per glyph: automatic fractions, then settings over part
 // of the text.
 @(private)
-setup_masks :: proc(s: ^Shaper, plan: ^Plan, features: []Feature) {
+setup_masks :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias features: []Feature) {
 	info := s.info[:s.len]
 	// Plans keep numr and dnom only with frac, or both without it.
 	if (plan.frac_mask != 0 || plan.numr_mask != 0) && .Has_Non_ASCII in s.flags {
@@ -468,7 +468,7 @@ position :: proc(c: ^Apply_Context, f: ^ft.Face) {
 }
 
 @(private)
-zero_mark_widths :: proc(s: ^Shaper, adjust: bool) {
+zero_mark_widths :: proc(#no_alias s: ^Shaper, adjust: bool) {
 	for i in 0 ..< s.len {
 		if is_mark(s.info[i]) {
 			if adjust {
@@ -481,7 +481,7 @@ zero_mark_widths :: proc(s: ^Shaper, adjust: bool) {
 
 // Spaces drawn with the space glyph take their own widths.
 @(private)
-adjust_spaces :: proc(s: ^Shaper, f: ^ft.Face) {
+adjust_spaces :: proc(#no_alias s: ^Shaper, #no_alias f: ^ft.Face) {
 	upem := i32(f.units_per_em)
 	for i in 0 ..< s.len {
 		info := s.info[i]
@@ -610,7 +610,7 @@ kern_has_state_machine :: proc(l: ^Layout) -> bool {
 // Default ignorables show as the space glyph with no advance, or go when
 // the font has no space.
 @(private)
-hide_default_ignorables :: proc(s: ^Shaper, f: ^ft.Face) {
+hide_default_ignorables :: proc(#no_alias s: ^Shaper, #no_alias f: ^ft.Face) {
 	if .Has_Default_Ignorables not_in s.flags {
 		return
 	}

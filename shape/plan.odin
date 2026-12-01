@@ -405,7 +405,7 @@ Start_Edge :: struct {
 // glyphs as one), each written as two edges for lookup `k` into `out`
 // while they fit: a call with nil counts them. Stops past `limit` spans.
 @(private)
-coverage_edges :: proc(d: []u8, t: int, k: i32, out: []Start_Edge, limit: int) -> (spans: int) {
+coverage_edges :: proc(#no_alias d: []u8, t: int, k: i32, #no_alias out: []Start_Edge, limit: int) -> (spans: int) {
 	if t == 0 {
 		return
 	}
@@ -454,7 +454,7 @@ coverage_edges :: proc(d: []u8, t: int, k: i32, out: []Start_Edge, limit: int) -
 // Sorts edges by glyph (up to 1 << 16, the end past the last glyph):
 // two stable counting passes of 9 bits, through `scratch` and back.
 @(private)
-sort_edges :: proc(edges, scratch: []Start_Edge) {
+sort_edges :: proc(#no_alias edges: []Start_Edge, #no_alias scratch: []Start_Edge) {
 	src, dst := edges, scratch
 	for shift in ([2]uint{0, 9}) {
 		counts: [1 << 9 + 1]int

@@ -68,7 +68,7 @@ name_string :: proc(f: ^Face, name_id: u16, allocator := context.allocator) -> s
 // font data or a static string, "" when the face names none (post format 3,
 // a CID-keyed CFF, whose charset holds CIDs). All at once, since post's
 // names are found only by walking its strings.
-glyph_names :: proc(f: ^Face, out: []string) {
+glyph_names :: proc(#no_alias f: ^Face, #no_alias out: []string) {
 	for &n in out {
 		n = ""
 	}
@@ -114,7 +114,7 @@ glyph_names :: proc(f: ^Face, out: []string) {
 }
 
 @(private)
-cff_glyph_names :: proc(c: ^Cff, out: []string) {
+cff_glyph_names :: proc(#no_alias c: ^Cff, #no_alias out: []string) {
 	if c.fontdicts != nil || len(out) == 0 {
 		return
 	}
@@ -232,7 +232,7 @@ CFF_STRINGS := [391]string{
 // `out` as far as it reaches (nil to count); how many there are. PDF
 // draws a simple TrueType font's /Differences names through them and the
 // (3, 1) cmap, and extracts text by them.
-glyph_name_runes :: proc(name: string, out: []rune, zapf_dingbats := false) -> int {
+glyph_name_runes :: proc(#no_alias name: string, #no_alias out: []rune, zapf_dingbats := false) -> int {
 	emit :: proc(out: []rune, n: int, r: rune) -> int {
 		if n < len(out) {
 			out[n] = r

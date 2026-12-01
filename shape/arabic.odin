@@ -124,7 +124,7 @@ joining_class :: proc(r: rune) -> int {
 
 // Each glyph's joining action (Glyph_Info.aux).
 @(private)
-arabic_joining :: proc(s: ^Shaper, plan: ^Plan) {
+arabic_joining :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan) {
 	info := s.info[:s.len]
 	prev := -1
 	state := 0
@@ -168,7 +168,7 @@ is_modifier_mark :: proc(r: rune) -> bool {
 }
 
 @(private)
-arabic_reorder_marks :: proc(s: ^Shaper, start, end: int) {
+arabic_reorder_marks :: proc(#no_alias s: ^Shaper, start, end: int) {
 	info := s.info[:]
 	start := start
 	i := start
@@ -212,7 +212,7 @@ arabic_reorder_marks :: proc(s: ^Shaper, start, end: int) {
 // After stch's stage: its multiplied glyphs' pieces, odd components
 // repeating, even ones fixed.
 @(private)
-arabic_record_stch :: proc(s: ^Shaper, plan: ^Plan) {
+arabic_record_stch :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan) {
 	if !plan.has_stch {
 		return
 	}
@@ -243,7 +243,7 @@ is_word_category :: proc(gc: General_Category) -> bool {
 // visual order, right to left): measured, then cut, the repeating pieces
 // copied as often as needed and overlapped to fit exactly.
 @(private)
-arabic_apply_stch :: proc(s: ^Shaper, f: ^ft.Face) {
+arabic_apply_stch :: proc(#no_alias s: ^Shaper, #no_alias f: ^ft.Face) {
 	if .Has_Stch not_in s.flags {
 		return
 	}

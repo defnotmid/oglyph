@@ -91,7 +91,7 @@ use_plan :: proc(p: ^Plan) {
 // Each glyph's USE category (Glyph_Info.category), after Arabic joining
 // for the scripts that join.
 @(private)
-use_setup_masks :: proc(s: ^Shaper, plan: ^Plan) {
+use_setup_masks :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan) {
 	if has_arabic_joining(plan.script) {
 		arabic_joining(s, plan)
 		for &info in s.info[:s.len] {
@@ -106,7 +106,7 @@ use_setup_masks :: proc(s: ^Shaper, plan: ^Plan) {
 // Syllables, over the glyphs that aren't CGJ (nor a ZWNJ before a mark);
 // those take the syllable of what precedes them.
 @(private)
-use_setup_syllables :: proc(s: ^Shaper, plan: ^Plan) {
+use_setup_syllables :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan) {
 	info := s.info[:s.len]
 	clear(&s.scratch_cats)
 	clear(&s.scratch_index)
@@ -150,7 +150,7 @@ use_setup_syllables :: proc(s: ^Shaper, plan: ^Plan) {
 // rphf may apply to a syllable's first glyph when it's a repha, else to
 // its first three.
 @(private)
-use_rphf_mask :: proc(s: ^Shaper, plan: ^Plan) {
+use_rphf_mask :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan) {
 	mask := plan.shaper_masks[USE_RPHF_MASK]
 	if mask == 0 {
 		return
@@ -169,7 +169,7 @@ use_rphf_mask :: proc(s: ^Shaper, plan: ^Plan) {
 // Joining forms by syllable: a syllable joins the one before unless one
 // of them doesn't join at all.
 @(private)
-use_topographical_masks :: proc(s: ^Shaper, plan: ^Plan) {
+use_topographical_masks :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan) {
 	if has_arabic_joining(plan.script) {
 		return
 	}
@@ -209,7 +209,7 @@ use_topographical_masks :: proc(s: ^Shaper, plan: ^Plan) {
 
 // A substituted repha becomes a repha (category R).
 @(private)
-use_record_rphf :: proc(s: ^Shaper, plan: ^Plan) {
+use_record_rphf :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan) {
 	mask := plan.shaper_masks[USE_RPHF_MASK]
 	if mask == 0 {
 		return
@@ -229,7 +229,7 @@ use_record_rphf :: proc(s: ^Shaper, plan: ^Plan) {
 
 // A substituted pre-base form behaves as a pre-base vowel.
 @(private)
-use_record_pref :: proc(s: ^Shaper) {
+use_record_pref :: proc(#no_alias s: ^Shaper) {
 	info := s.info[:s.len]
 	for start := 0; start < s.len; {
 		end := next_syllable(s, start)
@@ -259,7 +259,7 @@ is_post_base_use :: #force_inline proc "contextless" (c: u8) -> bool {
 }
 
 @(private)
-use_reorder :: proc(s: ^Shaper, f: ^ft.Face) {
+use_reorder :: proc(#no_alias s: ^Shaper, #no_alias f: ^ft.Face) {
 	insert_dotted_circles(s, f, USE_BROKEN_CLUSTER, USE_B, USE_R, -1)
 	for start := 0; start < s.len; {
 		end := next_syllable(s, start)
@@ -269,7 +269,7 @@ use_reorder :: proc(s: ^Shaper, f: ^ft.Face) {
 }
 
 @(private)
-use_reorder_syllable :: proc(s: ^Shaper, start, end: int) {
+use_reorder_syllable :: proc(#no_alias s: ^Shaper, start, end: int) {
 	switch int(s.info[start].syllable & 0x0F) {
 	case USE_VIRAMA_TERMINATED_CLUSTER, USE_SAKOT_TERMINATED_CLUSTER, USE_STANDARD_CLUSTER, USE_SYMBOL_CLUSTER, USE_BROKEN_CLUSTER:
 	case:

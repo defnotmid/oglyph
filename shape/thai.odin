@@ -17,7 +17,7 @@ is_above_base_mark :: #force_inline proc "contextless" (r: rune) -> bool {
 }
 
 @(private)
-thai_preprocess :: proc(s: ^Shaper) {
+thai_preprocess :: proc(#no_alias s: ^Shaper) {
 	clear_output(s)
 	for s.idx < s.len && s.ok {
 		r := s.info[s.idx].char

@@ -186,7 +186,7 @@ hex_value :: proc "contextless" (c: u8) -> int {
 // cleartext, then its eexec part decrypted (without the cipher's 4 leading
 // bytes); how long, -1 when it isn't a Type 1 font.
 @(private)
-type1_decode :: proc(data: []u8, out: []u8) -> int {
+type1_decode :: proc(#no_alias data: []u8, #no_alias out: []u8) -> int {
 	n := 0
 	r := u16(EEXEC_KEY)
 	skip := 4
@@ -419,7 +419,7 @@ Type1_Parse :: struct {
 // The binary data after `n RD` at `pos^` (one space, then n bytes),
 // decrypted in place when filling, without its lenIV bytes.
 @(private)
-type1_binary :: proc(d: []u8, pos: ^int, n: int, len_iv: int, fill: bool) -> [2]u32 {
+type1_binary :: proc(#no_alias d: []u8, #no_alias pos: ^int, n: int, len_iv: int, fill: bool) -> [2]u32 {
 	at := min(pos^ + 1, len(d))
 	end := min(at + max(n, 0), len(d))
 	pos^ = end
@@ -573,7 +573,7 @@ type1_subr :: proc(t: ^Type1, n: f64) -> []u8 {
 // accent with its origin at (adx + sbx - asb, ady), where its own hsbw
 // places it (fontTools' and FreeType's reading).
 @(private)
-type1_seac :: proc(f: ^Face, pen: ^Pen, v: []f64, sbx: f64) -> bool {
+type1_seac :: proc(#no_alias f: ^Face, #no_alias pen: ^Pen, #no_alias v: []f64, sbx: f64) -> bool {
 	glyph :: proc(t: ^Type1, code: f64) -> Glyph {
 		k := int(code)
 		sid := encoding_sid(STANDARD_ENCODING[:], k) if f64(k) == code else 0

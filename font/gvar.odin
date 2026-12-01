@@ -144,7 +144,7 @@ read_tuple :: proc(f: ^Face, h: ^Gvar, at, limit: int) -> (t: Tuple, next: int, 
 // Packed point numbers at `p` into `out` (cleared; empty for "all
 // points"); where they end.
 @(private)
-read_points :: proc(d: []u8, p: int, end: int, out: ^[dynamic]u16) -> (next: int, all: bool) {
+read_points :: proc(#no_alias d: []u8, p: int, end: int, #no_alias out: ^[dynamic]u16) -> (next: int, all: bool) {
 	clear(out)
 	p := p
 	count := int(read_u8(d, p))
@@ -182,7 +182,7 @@ read_points :: proc(d: []u8, p: int, end: int, out: ^[dynamic]u16) -> (next: int
 // Packed deltas at `p`: `count` of them, each passed to `out` by index.
 // Where they end.
 @(private)
-read_deltas :: proc(d: []u8, p, end, count: int, out: []f32) -> int {
+read_deltas :: proc(#no_alias d: []u8, p, end, count: int, #no_alias out: []f32) -> int {
 	p := p
 	n := 0
 	for n < count && p < end {
@@ -236,7 +236,7 @@ read_deltas :: proc(d: []u8, p, end, count: int, out: []f32) -> int {
 // for interpolating the points a tuple leaves out; composites have none.
 // False when the glyph has no variation data (deltas zero).
 @(private)
-glyph_deltas :: proc(f: ^Face, g: Glyph, o: ^Outline, first, count: int, simple: bool) -> bool {
+glyph_deltas :: proc(#no_alias f: ^Face, g: Glyph, #no_alias o: ^Outline, first, count: int, simple: bool) -> bool {
 	h, ok := gvar_header(f)
 	if !ok {
 		return false
@@ -339,7 +339,7 @@ glyph_deltas :: proc(f: ^Face, g: Glyph, o: ^Outline, first, count: int, simple:
 // points around them: a shift when one is touched, else interpolated
 // between the two neighbours per coordinate (clamped outside them).
 @(private)
-interpolate_untouched :: proc(o: ^Outline, n: int, dx, dy: []f32, touched: []bool) {
+interpolate_untouched :: proc(#no_alias o: ^Outline, n: int, #no_alias dx: []f32, #no_alias dy: []f32, #no_alias touched: []bool) {
 	xs, ys := o.glyf.x[:n], o.glyf.y[:n]
 	start := 0
 	for e in o.ends {

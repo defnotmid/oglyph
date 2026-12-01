@@ -54,7 +54,7 @@ glyph_extents :: proc(f: ^ft.Face, g: u16) -> (e: Extents, ok: bool) {
 // Before positioning, the classes of marks in scripts whose fixed-position
 // classes say little about placement become above or below.
 @(private)
-recategorize_marks :: proc(s: ^Shaper) {
+recategorize_marks :: proc(#no_alias s: ^Shaper) {
 	for &info in s.info[:s.len] {
 		if gc_of(info) != .Mn {
 			continue
@@ -127,7 +127,7 @@ recategorize_class :: proc(r: rune, class: u8) -> u8 {
 // cluster's base is
 // its first glyph that isn't a mark.
 @(private)
-position_marks_fallback :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face, adjust: bool) {
+position_marks_fallback :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias f: ^ft.Face, adjust: bool) {
 	start := 0
 	for i in 1 ..= s.len {
 		if i < s.len && (is_unicode_mark(s.info[i]) || is_ignorable(s.info[i])) {
@@ -145,7 +145,7 @@ position_marks_fallback :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face, adjust: bo
 }
 
 @(private)
-position_around_base :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face, base, end: int, adjust: bool) {
+position_around_base :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias f: ^ft.Face, base, end: int, adjust: bool) {
 	base_info, base_pos := s.info[base], s.pos[base]
 	base_extents, ok := glyph_extents(f, base_info.glyph)
 	if !ok {

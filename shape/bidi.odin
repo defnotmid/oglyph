@@ -11,7 +11,7 @@ char_bidi_class :: #force_inline proc "contextless" (r: rune) -> Bidi_Class {
 
 // Resolves each character's class (char_bidi_class; `classes` is rewritten)
 // into its level.
-bidi_levels :: proc "contextless" (classes: []Bidi_Class, levels: []u8) {
+bidi_levels :: proc "contextless" (#no_alias classes: []Bidi_Class, #no_alias levels: []u8) {
 	cls := classes
 	n := len(cls)
 	// Without embeddings or isolates their controls are what X9 makes the

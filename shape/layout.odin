@@ -689,7 +689,7 @@ unpacked_span :: proc(d: []u8, t: int, class: bool) -> (lo, n: int, ok: bool) {
 // Sets a coverage's glyphs in `bits` (from u.lo) and each word's coverage
 // index of its first glyph in `ranks`.
 @(private)
-unpack_coverage :: proc(d: []u8, t: int, u: Unpacked, bits: []u64, ranks: []u16) {
+unpack_coverage :: proc(#no_alias d: []u8, t: int, u: Unpacked, #no_alias bits: []u64, #no_alias ranks: []u16) {
 	lo := int(u.lo)
 	if ft.read_u16(d, t) == 1 {
 		count := min(int(ft.read_u16(d, t + 2)), max(len(d) - t - 4, 0) / 2)
@@ -715,7 +715,7 @@ unpack_coverage :: proc(d: []u8, t: int, u: Unpacked, bits: []u64, ranks: []u16)
 
 // Fills `classes` (from u.lo) from a class definition's ranges.
 @(private)
-unpack_classes :: proc(d: []u8, t: int, u: Unpacked, classes: []u16) {
+unpack_classes :: proc(#no_alias d: []u8, t: int, u: Unpacked, #no_alias classes: []u16) {
 	lo := int(u.lo)
 	count := min(int(ft.read_u16(d, t + 2)), max(len(d) - t - 4, 0) / 6)
 	for i in 0 ..< count {

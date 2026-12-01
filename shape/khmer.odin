@@ -66,12 +66,12 @@ khmer_decompose :: proc(r: rune) -> (a, b: rune, ok: bool) {
 }
 
 @(private)
-khmer_setup_syllables :: proc(s: ^Shaper) {
+khmer_setup_syllables :: proc(#no_alias s: ^Shaper) {
 	syllables_by_category(s, &KHMER_MACHINE)
 }
 
 @(private)
-khmer_reorder :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face) {
+khmer_reorder :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias f: ^ft.Face) {
 	insert_dotted_circles(s, f, KHMER_BROKEN_CLUSTER, INDIC_DOTTEDCIRCLE, -1, -1)
 	for start := 0; start < s.len; {
 		end := next_syllable(s, start)
@@ -84,7 +84,7 @@ khmer_reorder :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face) {
 }
 
 @(private)
-khmer_reorder_syllable :: proc(s: ^Shaper, plan: ^Plan, start, end: int) {
+khmer_reorder_syllable :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, start, end: int) {
 	info := s.info[:]
 	masks := plan.shaper_masks[:]
 	post := masks[KHMER_BLWF] | masks[KHMER_ABVF] | masks[KHMER_PSTF]
@@ -122,7 +122,7 @@ khmer_reorder_syllable :: proc(s: ^Shaper, plan: ^Plan, start, end: int) {
 
 // Syllables found by `m` over the glyphs' categories.
 @(private)
-syllables_by_category :: proc(s: ^Shaper, m: ^Machine) {
+syllables_by_category :: proc(#no_alias s: ^Shaper, #no_alias m: ^Machine) {
 	resize(&s.scratch_cats, s.len)
 	resize(&s.scratch_syllables, s.len)
 	for info, i in s.info[:s.len] {

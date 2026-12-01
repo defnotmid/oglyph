@@ -14,7 +14,7 @@ MAX_COMBINING_MARKS :: 32
 
 // The font's glyph for `r` (ok false when it has none).
 @(private)
-nominal_glyph :: #force_inline proc "contextless" (s: ^Shaper, r: rune) -> (g: u16, ok: bool) {
+nominal_glyph :: #force_inline proc "contextless" (#no_alias s: ^Shaper, r: rune) -> (g: u16, ok: bool) {
 	g = two_level_get(&s.layout.cmap, int(r))
 	return g, g != 0
 }
@@ -23,7 +23,7 @@ nominal_glyph :: #force_inline proc "contextless" (s: ^Shaper, r: rune) -> (g: u
 // has alone, Composed_Full decomposes everything it can and recomposes,
 // None decomposes only what the font lacks and never recomposes.
 @(private)
-normalize :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face) {
+normalize :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias f: ^ft.Face) {
 	if s.len == 0 {
 		return
 	}
@@ -156,7 +156,7 @@ normalize :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face) {
 // or always; falls back to the space glyph for spaces, U+2010 for U+2011,
 // else the missing glyph.
 @(private)
-decompose_current :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face, shortest: bool) {
+decompose_current :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias f: ^ft.Face, shortest: bool) {
 	r := s.info[s.idx].char
 	g, ok := nominal_glyph(s, r)
 	if !shortest || !ok {
@@ -196,7 +196,7 @@ decompose_current :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face, shortest: bool) 
 // Outputs the decomposition of `r` (recursively, as far as the font
 // needs); the characters output, 0 when the font can't show it.
 @(private)
-decompose_into :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face, shortest: bool, r: rune) -> int {
+decompose_into :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias f: ^ft.Face, shortest: bool, r: rune) -> int {
 	a, b, ok := shaper_decompose(plan, r)
 	if !ok {
 		return 0
@@ -234,7 +234,7 @@ decompose_into :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face, shortest: bool, r: 
 // be recomposed as far as the font has composites (only what the font
 // lacks, with `shortest`).
 @(private)
-decompose_cluster :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face, end: int, shortest: bool) {
+decompose_cluster :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias f: ^ft.Face, end: int, shortest: bool) {
 	for i in s.idx ..< end {
 		if is_variation_selector(s.info[i].char) {
 			variation_cluster(s, f, end)
@@ -247,7 +247,7 @@ decompose_cluster :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face, end: int, shorte
 }
 
 @(private)
-variation_cluster :: proc(s: ^Shaper, f: ^ft.Face, end: int) {
+variation_cluster :: proc(#no_alias s: ^Shaper, #no_alias f: ^ft.Face, end: int) {
 	set_glyph :: proc(s: ^Shaper, f: ^ft.Face) {
 		if g, ok := nominal_glyph(s, s.info[s.idx].char); ok {
 			s.info[s.idx].glyph = g
@@ -285,7 +285,7 @@ variation_cluster :: proc(s: ^Shaper, f: ^ft.Face, end: int) {
 // The glyph cmap's variation sequences (format 14) give a character with
 // a selector: its own glyph, or the default (the character's) glyph.
 @(private)
-variation_glyph :: proc(s: ^Shaper, f: ^ft.Face, r, selector: rune) -> (g: u16, ok: bool) {
+variation_glyph :: proc(#no_alias s: ^Shaper, #no_alias f: ^ft.Face, r, selector: rune) -> (g: u16, ok: bool) {
 	d := f.data
 	cmap := f.tables[.cmap].at
 	if cmap == 0 {

@@ -61,14 +61,14 @@ is_syllable :: #force_inline proc "contextless" (r: rune) -> bool {
 }
 
 @(private)
-has_glyph :: #force_inline proc(s: ^Shaper, r: rune) -> bool {
+has_glyph :: #force_inline proc(#no_alias s: ^Shaper, r: rune) -> bool {
 	_, ok := nominal_glyph(s, r)
 	return ok
 }
 
 // Replaces the next `n` rows with one for character `r` (clusters merged).
 @(private)
-replace_chars :: proc(s: ^Shaper, n: int, r: rune) {
+replace_chars :: proc(#no_alias s: ^Shaper, n: int, r: rune) {
 	merge_clusters(s, s.idx, s.idx + n)
 	row := s.info[s.idx]
 	row.char = r
@@ -82,7 +82,7 @@ replace_chars :: proc(s: ^Shaper, n: int, r: rune) {
 }
 
 @(private)
-hangul_preprocess :: proc(s: ^Shaper, f: ^ft.Face) {
+hangul_preprocess :: proc(#no_alias s: ^Shaper, #no_alias f: ^ft.Face) {
 	clear_output(s)
 	// The current syllable's output rows (start ..< end).
 	start, end := 0, 0

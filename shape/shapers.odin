@@ -176,7 +176,7 @@ shaper_plan :: proc(p: ^Plan) {
 
 // Before normalization (with characters, not glyphs, in the rows).
 @(private)
-shaper_preprocess :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face) {
+shaper_preprocess :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias f: ^ft.Face) {
 	#partial switch plan.shaper {
 	case .Thai:
 		thai_preprocess(s)
@@ -189,7 +189,7 @@ shaper_preprocess :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face) {
 
 // After normalization: the shaper's per-glyph feature masks.
 @(private)
-shaper_setup_masks :: proc(s: ^Shaper, plan: ^Plan) {
+shaper_setup_masks :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan) {
 	#partial switch plan.shaper {
 	case .USE:
 		use_setup_masks(s, plan)
@@ -261,7 +261,7 @@ pause_moves_rows :: proc(pause: Pause) -> bool {
 
 // After positioning and the final reorder.
 @(private)
-shaper_postprocess :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face) {
+shaper_postprocess :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, #no_alias f: ^ft.Face) {
 	#partial switch plan.shaper {
 	case .Arabic:
 		arabic_apply_stch(s, f)
@@ -271,7 +271,7 @@ shaper_postprocess :: proc(s: ^Shaper, plan: ^Plan, f: ^ft.Face) {
 // After canonical reordering, a run of marks (start ..< end) the shaper
 // orders further.
 @(private)
-shaper_reorder_marks :: proc(s: ^Shaper, plan: ^Plan, start, end: int) {
+shaper_reorder_marks :: proc(#no_alias s: ^Shaper, #no_alias plan: ^Plan, start, end: int) {
 	#partial switch plan.shaper {
 	case .Hebrew:
 		hebrew_reorder_marks(s, start, end)
@@ -393,7 +393,7 @@ hebrew_compose :: proc(a, b: rune) -> (ab: rune, ok: bool) {
 // Patah or qamats, then sheva or hiriq, then meteg or a below mark: the
 // last two swap (the order SBL Hebrew fonts expect).
 @(private)
-hebrew_reorder_marks :: proc(s: ^Shaper, start, end: int) {
+hebrew_reorder_marks :: proc(#no_alias s: ^Shaper, start, end: int) {
 	info := s.info[:]
 	for i in start + 2 ..< end {
 		c0, c1, c2 := mcc_of(info[i - 2]), mcc_of(info[i - 1]), mcc_of(info[i])
