@@ -122,7 +122,7 @@ finds them again.
 ## Checked against HarfBuzz
 
 `tools/shape_corpus` compares glyphs, clusters, advances and offsets with
-the system libharfbuzz (14.6, its OpenType shaper). At v0.1.5: the same
+the system libharfbuzz (14.6, its OpenType shaper). At v0.1.6: the same
 glyphs, clusters and pen positions (0 differences) over its 1,043 curated
 cases, 27,118 feature-set cases, 24,400 random strings and 384
 variable-instance cases on the installed fonts it picks, and 48,600
@@ -179,12 +179,15 @@ review" where they are.
   (fallback.odin), Indic shaping's Uniscribe compatibility (indic.odin),
   the reordered combining classes (unicode.odin).
 
-Time against HarfBuzz, both in one process taking turns (Noto Sans, Noto
-Naskh Arabic, Noto Sans Devanagari; 12 sentences, their words and 200
-random strings each; `-o:speed`, one core of a Ryzen 9 9900X3D that was
-busy with other work, so within a few percent): sentences 0.99-1.10x its
-time (Latin 1.00x, Arabic 1.06-1.10x, Devanagari 0.99-1.04x), words and
-random strings 0.66-0.90x (Devanagari words 1.02-1.03x).
+Time against HarfBuzz, both in one process taking turns
+(`tools/shape_corpus -bench`, each a median of 15 alternating runs; at
+v0.1.6, `-o:speed` with Odin dev-2026-12, one pinned core of a Ryzen 9
+9900X3D, four runs): 0.94-0.95x its time over the 1,043 curated cases,
+and over 200 random strings of 2 to 19 characters each (`-random:200
+-script:Arabic` and so on) 0.50x on Noto Sans (Latin), 0.73x on Noto
+Naskh Arabic and 0.79-0.80x on Noto Sans Devanagari. Sentences were last
+timed before v0.0.1, with a harness not kept: Latin 1.00x, Arabic
+1.06-1.10x, Devanagari 0.99-1.04x.
 
 ## Untrusted fonts
 
